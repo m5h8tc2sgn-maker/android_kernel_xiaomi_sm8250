@@ -204,7 +204,7 @@ build_target() {
 
     echo "[*] Merging Xiaomi config fragments..."
     KCONFIG_CONFIG="${OUT_DIR}/.config" scripts/kconfig/merge_config.sh -m -O "${OUT_DIR}" \
-        "${XIAOMI_COMMON_CONFIG}" "${DEVICE_FRAGMENT}" || {
+        "${OUT_DIR}/.config" "${XIAOMI_COMMON_CONFIG}" "${DEVICE_FRAGMENT}" || {
         echo "[!] merge_config.sh failed, appending fragments manually..."
         cat "${XIAOMI_COMMON_CONFIG}" "${DEVICE_FRAGMENT}" >> "${OUT_DIR}/.config"
     }
