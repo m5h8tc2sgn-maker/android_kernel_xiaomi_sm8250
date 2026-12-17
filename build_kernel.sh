@@ -343,4 +343,3 @@ echo "==========================================="
 echo "[*] ccache stats:"
 ccache -s
 echo "[+] All requested builds completed!"
-y
