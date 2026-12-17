@@ -75,6 +75,17 @@ echo "[*] Setting up ccache in $CCACHE_DIR..."
 mkdir -p "$CCACHE_DIR"
 
 # ==========================================
+# SUSFS 4.19 + BakaSU manual hooks patch
+# ==========================================
+if [ "$ENABLE_KSU" -eq 1 ]; then
+    echo "==========================================="
+    echo " [*] Applying SUSFS 4.19 + hook patch"
+    echo "==========================================="
+    git apply --verbose susfs_bakasu_419.patch || { echo "[!] Failed to apply SUSFS/hook patch"; exit 1; }
+    echo "[+] SUSFS patch applied."
+fi
+
+# ==========================================
 # KernelSU Setup
 # ==========================================
 if [ "$ENABLE_KSU" -eq 1 ]; then
@@ -223,7 +234,9 @@ build_target() {
         scripts/config --file "${OUT_DIR}/.config" \
             -e KSU \
             -e THREAD_INFO_IN_TASK \
-            -e KSU_SUSFS
+            -e KSU_SUSFS \
+            -d KSU_MANUAL_HOOK \
+            -d KSU_TRACEPOINT_HOOK
     fi
 
     # 3. MIUI configurations
