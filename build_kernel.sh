@@ -80,6 +80,9 @@ mkdir -p "$CCACHE_DIR"
 if [ -d techpack/audio ]; then
     echo "[*] Fixing techpack audio Kbuild AUDIO_ROOT paths..."
     find techpack/audio -name Kbuild -exec sed -i 's#$(shell pwd)/kernel/msm-4.19#$(shell pwd)#g; s#$(ANDROID_BUILD_TOP)/kernel/msm-4.19#$(shell pwd)#g' {} +
+    if [ -f techpack/audio/asoc/codecs/tfa98xx/Kbuild ] && ! grep -q "tfa98xx/inc" techpack/audio/asoc/codecs/tfa98xx/Kbuild; then
+        printf '\nccflags-y += -I$(srctree)/techpack/audio/asoc/codecs/tfa98xx/inc\n' >> techpack/audio/asoc/codecs/tfa98xx/Kbuild
+    fi
     echo "[+] techpack Kbuild paths fixed."
 fi
 
@@ -157,6 +160,7 @@ build_target() {
         HOSTCC="ccache clang"
         CROSS_COMPILE="${CROSS_COMPILE}"
         CROSS_COMPILE_ARM32="${CROSS_COMPILE_ARM32}"
+        KCFLAGS="-I${KERNEL_DIR}/techpack/audio/asoc/codecs/tfa98xx/inc"
     )
 
     echo "[*] Cleaning ${OUT_DIR}..."
