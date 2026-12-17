@@ -84,6 +84,38 @@ if [ -d techpack/audio ]; then
         printf '\nccflags-y += -I$(srctree)/techpack/audio/asoc/codecs/tfa98xx/inc\n' >> techpack/audio/asoc/codecs/tfa98xx/Kbuild
     fi
     echo "[+] techpack Kbuild paths fixed."
+    if [ -f techpack/audio/asoc/kona.c ] && ! grep -q "get_hw_version_platform(void)" techpack/audio/asoc/kona.c; then
+        python3 - <<'PYEOF_KONA'
+p = 'techpack/audio/asoc/kona.c'
+s = open(p).read()
+anchor = '#include <soc/qcom/socinfo.h>'
+stub = anchor + """
+#ifdef AUDIO_SM8250_FLAG
+#ifndef HARDWARE_PLATFORM_LMI
+enum {
+	HARDWARE_PLATFORM_UMI = 0,
+	HARDWARE_PLATFORM_CMI,
+	HARDWARE_PLATFORM_APOLLO,
+	HARDWARE_PLATFORM_ALIOTH,
+	HARDWARE_PLATFORM_ENUMA,
+	HARDWARE_PLATFORM_ELISH,
+	HARDWARE_PLATFORM_PSYCHE,
+	HARDWARE_PLATFORM_DAGU,
+	HARDWARE_PLATFORM_CAS,
+	HARDWARE_PLATFORM_LMI,
+	HARDWARE_PLATFORM_MUNCH,
+	HARDWARE_PLATFORM_PIPA,
+};
+static inline int get_hw_version_platform(void) { return HARDWARE_PLATFORM_LMI; }
+#endif
+#endif
+"""
+if anchor in s:
+    s = s.replace(anchor, stub, 1)
+    open(p, 'w').write(s)
+    print('[+] kona.c: added lmi platform stub')
+PYEOF_KONA
+    fi
 fi
 
 # ==========================================
