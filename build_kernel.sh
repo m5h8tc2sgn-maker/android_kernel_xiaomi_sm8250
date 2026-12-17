@@ -75,6 +75,15 @@ echo "[*] Setting up ccache in $CCACHE_DIR..."
 mkdir -p "$CCACHE_DIR"
 
 # ==========================================
+# Fix techpack audio Kbuild paths (Android-tree assumptions)
+# ==========================================
+if [ -d techpack/audio ]; then
+    echo "[*] Fixing techpack audio Kbuild AUDIO_ROOT paths..."
+    find techpack/audio -name Kbuild -exec sed -i 's#$(shell pwd)/kernel/msm-4.19#$(shell pwd)#g; s#$(ANDROID_BUILD_TOP)/kernel/msm-4.19#$(shell pwd)#g' {} +
+    echo "[+] techpack Kbuild paths fixed."
+fi
+
+# ==========================================
 # SUSFS 4.19 + BakaSU manual hooks patch
 # ==========================================
 if [ "$ENABLE_KSU" -eq 1 ]; then
