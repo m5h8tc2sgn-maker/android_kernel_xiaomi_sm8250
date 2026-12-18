@@ -80,6 +80,11 @@ mkdir -p "$CCACHE_DIR"
 if [ -d techpack/audio ]; then
     echo "[*] Fixing techpack audio Kbuild AUDIO_ROOT paths..."
     find techpack/audio -name Kbuild -exec sed -i 's#$(shell pwd)/kernel/msm-4.19#$(shell pwd)#g; s#$(ANDROID_BUILD_TOP)/kernel/msm-4.19#$(shell pwd)#g' {} +
+    if [ -f arch/arm64/boot/Makefile ] && ! grep -q '^$(obj)/dtb:' arch/arm64/boot/Makefile; then
+        sed -i 's/^targets := \(.*dtbo.img\)$/targets := \1 dtb/' arch/arm64/boot/Makefile
+        printf '\n$(obj)/dtb: $(DTB_OBJS) FORCE\n\t$(call if_changed,cat)\n' >> arch/arm64/boot/Makefile
+        echo "[+] arch/arm64/boot/Makefile: added combined dtb target."
+    fi
     if [ -f techpack/display/msm/sde/sde_encoder.c ] && grep -q "static void _sde_encoder_input_handler_unregister(" techpack/display/msm/sde/sde_encoder.c; then
         sed -i 's/static void _sde_encoder_input_handler_unregister(/static void __maybe_unused _sde_encoder_input_handler_unregister(/' techpack/display/msm/sde/sde_encoder.c
         echo "[+] sde_encoder.c: marked unused unregister handler __maybe_unused."
@@ -356,6 +361,10 @@ build_target() {
     # ----------------------------------------------------
     echo "[*] Building kernel..."
     make "${MAKE_OPTS[@]}" 
+
+    echo "[*] Building DTBs and combined dtb image..."
+    make "${MAKE_OPTS[@]}" dtbs
+    make "${MAKE_OPTS[@]}" dtb
 
     # Restore DTS backup for MIUI
     if [ "$OS_TYPE" == "miui" ]; then
