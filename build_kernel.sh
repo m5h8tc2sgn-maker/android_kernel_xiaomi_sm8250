@@ -54,6 +54,10 @@ if [ "$REVERT_OLD_SRC" -eq 1 ]; then
     echo "[*] Reverting kernel source to 6f6ba6e62 (pre-Dec6)..."
     git cat-file -e '6f6ba6e62^{commit}' 2>/dev/null || { echo "[!] baseline commit not available"; exit 1; }
     git diff 6f6ba6e62 HEAD -- . ':(exclude).github' ':(exclude)build_kernel.sh' ':(exclude)susfs_bakasu_419.patch' | git apply -R || { echo "[!] source revert failed"; exit 1; }
+    if [ -f techpack/audio/config/konaauto.conf ] && ! grep -q "CONFIG_SND_SOC_WSA883X" techpack/audio/config/konaauto.conf; then
+        sed -i '/export CONFIG_SND_SOC_WSA881X=y/a export CONFIG_SND_SOC_WSA883X=y' techpack/audio/config/konaauto.conf
+        echo "[+] Enabled WSA883X build for reverted source."
+    fi
     echo "[+] Source reverted to 6f6ba6e62."
 fi
 
