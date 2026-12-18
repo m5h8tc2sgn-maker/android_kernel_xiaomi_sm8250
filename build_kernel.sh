@@ -85,6 +85,19 @@ if [ -d techpack/audio ]; then
         printf '\n$(obj)/dtb: $(DTB_OBJS) FORCE\n\t$(call if_changed,cat)\n' >> arch/arm64/boot/Makefile
         echo "[+] arch/arm64/boot/Makefile: added combined dtb target."
     fi
+    if [ -f arch/arm64/Makefile ] && ! grep -q "KBUILD_DTB_IMG" arch/arm64/Makefile; then
+        python3 - <<'PYEOF_ARMDTB'
+p = 'arch/arm64/Makefile'
+s = open(p).read()
+s = s.replace('KBUILD_DTBO_IMG := dtbo.img\n', 'KBUILD_DTBO_IMG := dtbo.img\n\nKBUILD_DTB_IMG := dtb\n', 1)
+old = 'all: $(KBUILD_DTBO_IMG)\n'
+new = '$(KBUILD_DTB_IMG): dtbs\n\t$(Q)$(MAKE) $(build)=$(boot) $(boot)/$@\n\nall: $(KBUILD_DTBO_IMG)\n\nall: $(KBUILD_DTB_IMG)\n'
+assert s.count(old) == 1
+s = s.replace(old, new, 1)
+open(p, 'w').write(s)
+print('[+] arch/arm64/Makefile: added dtb target + all dependency.')
+PYEOF_ARMDTB
+    fi
     if [ -f techpack/display/msm/sde/sde_encoder.c ] && grep -q "static void _sde_encoder_input_handler_unregister(" techpack/display/msm/sde/sde_encoder.c; then
         sed -i 's/static void _sde_encoder_input_handler_unregister(/static void __maybe_unused _sde_encoder_input_handler_unregister(/' techpack/display/msm/sde/sde_encoder.c
         echo "[+] sde_encoder.c: marked unused unregister handler __maybe_unused."
