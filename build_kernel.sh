@@ -142,6 +142,19 @@ if [ "$ENABLE_KSU" -eq 1 ]; then
     echo "==========================================="
     echo "[*] Downloading and running ReSukiSU remote setup script..."
     curl -LSs "https://raw.githubusercontent.com/ReSukiSU/ReSukiSU/main/kernel/setup.sh" | bash
+    if [ -f KernelSU/kernel/Kbuild ] && ! grep -q "KSU_COMPAT_HAS_INSMOD_HOOK" KernelSU/kernel/Kbuild; then
+        python3 - <<'PYEOF_KSUFLAG'
+p = 'KernelSU/kernel/Kbuild'
+lines = open(p).read().splitlines(True)
+out = []
+for l in lines:
+    if l.startswith('ccflags-y += -DKSU_VERSION='):
+        out.append('ccflags-y += -DKSU_COMPAT_HAS_INSMOD_HOOK\n')
+    out.append(l)
+open(p, 'w').writelines(out)
+print('[+] KSU_COMPAT_HAS_INSMOD_HOOK enabled for 4.19 module.c')
+PYEOF_KSUFLAG
+    fi
     echo "[+] KernelSU setup finished."
 fi
 
