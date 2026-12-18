@@ -33,6 +33,7 @@ if [ ! -f "$BASE_DEFCONFIG_PATH" ] || [ ! -f "$XIAOMI_COMMON_CONFIG" ] || [ ! -f
 fi
 
 ENABLE_KSU=0
+ENABLE_BBG=0
 TARGET_OS="both"
 
 shift
@@ -179,6 +180,7 @@ fi
 # ==========================================
 # Baseband-guard Setup
 # ==========================================
+if [ "$ENABLE_BBG" -eq 1 ]; then
 echo "==========================================="
 echo " [*] Initializing Baseband-guard Setup"
 echo "==========================================="
@@ -189,6 +191,9 @@ echo "[*] Patching security/Kconfig for baseband_guard..."
 sed -i '/^config LSM$/,/^help$/{ /^[[:space:]]*default/ { /baseband_guard/! s/selinux/selinux,baseband_guard/ } }' security/Kconfig
 echo "[+] Baseband-guard setup finished."
 echo "==========================================="
+else
+echo "[*] Baseband-guard disabled for this build."
+fi
 
 # ==========================================
 # AnyKernel3 Setup
@@ -305,8 +310,13 @@ build_target() {
     # ----------------------------------------------------
     
     # 1. Baseband-guard configuration (Always applied)
-    echo "[*] Injecting Baseband-guard configuration..."
-    scripts/config --file "${OUT_DIR}/.config" -e BBG
+    if [ "$ENABLE_BBG" -eq 1 ]; then
+        echo "[*] Injecting Baseband-guard configuration..."
+        scripts/config --file "${OUT_DIR}/.config" -e BBG
+    else
+        echo "[*] Disabling Baseband-guard configuration..."
+        scripts/config --file "${OUT_DIR}/.config" -d BBG
+    fi
 
     # 2. KernelSU configurations
     if [ "$ENABLE_KSU" -eq 1 ]; then
