@@ -46,7 +46,7 @@ jobs:
     - name: Checkout Repository
       uses: actions/checkout@v7
       with:
-        fetch-depth: 1
+        fetch-depth: 0
 
     - name: Set up Environment
       run: |
