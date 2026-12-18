@@ -80,6 +80,10 @@ mkdir -p "$CCACHE_DIR"
 if [ -d techpack/audio ]; then
     echo "[*] Fixing techpack audio Kbuild AUDIO_ROOT paths..."
     find techpack/audio -name Kbuild -exec sed -i 's#$(shell pwd)/kernel/msm-4.19#$(shell pwd)#g; s#$(ANDROID_BUILD_TOP)/kernel/msm-4.19#$(shell pwd)#g' {} +
+    if [ -f techpack/display/msm/sde/sde_encoder.c ] && grep -q "static void _sde_encoder_input_handler_unregister(" techpack/display/msm/sde/sde_encoder.c; then
+        sed -i 's/static void _sde_encoder_input_handler_unregister(/static void __maybe_unused _sde_encoder_input_handler_unregister(/' techpack/display/msm/sde/sde_encoder.c
+        echo "[+] sde_encoder.c: marked unused unregister handler __maybe_unused."
+    fi
     if [ -f techpack/audio/asoc/codecs/tfa98xx/Kbuild ] && ! grep -q "tfa98xx/inc" techpack/audio/asoc/codecs/tfa98xx/Kbuild; then
         printf '\nccflags-y += -I$(srctree)/techpack/audio/asoc/codecs/tfa98xx/inc\n' >> techpack/audio/asoc/codecs/tfa98xx/Kbuild
     fi
